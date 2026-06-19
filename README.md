@@ -4,6 +4,10 @@
 
 Travel Simulator is a text-based adventure game built with modern JavaScript. Explore the globe, collect artifacts, interact with quirky NPCs, and complete quests in a world that blends real-world geography with surreal humor and fantasy elements.
 
+## Play online
+
+https://travelsimulator.rodeo 
+
 ## Features
 
 - **Global Exploration**: Visit hundreds of countries and locations, from Paris to Atlantis, and even Mars.
