@@ -56,8 +56,6 @@ export const handleInventory = (noun, words, neighbors) => {
   return showInventory();
 };
 
-export const handleTake = (noun, words, neighbors) => {};
-
 export const itemIsInInventory = item => {
   const matchingItems = inventory.filter(
     it => it.name.toLowerCase() === item.toLowerCase(),

@@ -6,6 +6,9 @@ export const helpText = `
     <li><span><strong>TEL [place]</strong>: Teleport to a place.</span></li>
     <li><span><strong>FORGET</strong>: Clear your passport. Cannot be undone.</span></li>
     <li><span><strong>INVENTORY</strong>: Check your inventory.</span></li>
+    <li><span><strong>TAKE [thing]</strong>: Pick up an item.</span></li>
+    <li><span><strong>DROP [thing]</strong>: Drop an item where you're standing.</span></li>
+    <li><span><strong>USE [thing]</strong>: Use an item in your inventory.</span></li>
     <li><span><strong>PASSPORT</strong>: Check your passport entries.</span></li>
     <li><span><strong>NOTEBOOK</strong>: Read your notebook.</span></li>
     <li><span><strong>WRITE [text]</strong>: Write a note in your notebook.</span></li>

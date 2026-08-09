@@ -9,6 +9,7 @@ import {
   areaExists,
   updateLocation,
   getAreaDescription,
+  getGroundItemsAt,
 } from "./state.js";
 import { sluggify, dehashify, isArray } from "./utilities.js";
 import { endGameMsg } from "./endgame.js";
@@ -43,13 +44,24 @@ function getNeighborsText() {
 
 function getObjectsText() {
   const objects = getAttributeOfArea("objects");
-  if (!isArray(objects)) return "";
-  return objects.reduce((text, obj) => {
+  let text = !isArray(objects)
+    ? ""
+    : objects.reduce((text, obj) => {
+        return (
+          text +
+          `${obj.article} <span class="button object" data-object="${obj.name}">${obj.name}</span> is here. `
+        );
+      }, "");
+
+  const dropped = getGroundItemsAt(curLocation);
+  text += dropped.reduce((droppedText, item) => {
     return (
-      text +
-      `${obj.article} <span class="button object" data-object="${obj.name}">${obj.name}</span> is here. `
+      droppedText +
+      `A <span class="button item" data-item="${item.name}">${item.name}</span> is lying here. `
     );
   }, "");
+
+  return text;
 }
 
 export function render(val = null, msg = null, area = curLocation, showLoc = false) {
@@ -147,6 +159,9 @@ function handleTab(e) {
     "text",
     "win",
     "despawn",
+    "take",
+    "drop",
+    "use",
   ];
   let val = e.target.value.toLowerCase().replace(/\s+/g, " ").trim();
   const words = val.split(" ");
@@ -170,6 +185,7 @@ function handleTab(e) {
     case "examine":
     case "ex":
     case "exits":
+    case "take":
       {
         let lookTargets = [];
         if (isArray(getAttributeOfArea("objects"))) {
@@ -182,11 +198,22 @@ function handleTab(e) {
 
         lookTargets = lookTargets.concat(localNpcs);
 
+        const groundItems = getGroundItemsAt(curLocation).map(item => item.name);
+        lookTargets = lookTargets.concat(groundItems);
+
         const inventoryItems = inventory.map(item => item.name);
         lookTargets = lookTargets.concat(inventoryItems);
 
         const target = getFirstMatchedOption(noun, lookTargets).toLowerCase();
-        e.target.value = `look ${target}`;
+        e.target.value = `${verb} ${target}`;
+      }
+      break;
+    case "drop":
+    case "use":
+      {
+        const inventoryItems = inventory.map(item => item.name);
+        const target = getFirstMatchedOption(noun, inventoryItems).toLowerCase();
+        e.target.value = `${verb} ${target}`;
       }
       break;
     default:

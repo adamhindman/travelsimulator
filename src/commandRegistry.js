@@ -11,7 +11,6 @@
 // Feature Modules
 import * as commands from "./commands.js";
 import {
-  handleTake,
   handleInventory,
   inventory,
   addToInventory,
@@ -149,6 +148,36 @@ function handleMonitorWrapper(noun, words, neighbors) {
 }
 
 /**
+ * Handles the 'use' command, dispatching to an item-specific effect where one
+ * exists, and falling back to a generic response otherwise.
+ * @returns {string} The result message.
+ */
+function handleUse(noun, words, neighbors) {
+  if (!noun) return "<p>Use what?</p>";
+
+  const [hasItem, items] = itemIsInInventory(noun);
+  if (!hasItem) {
+    return "<p>You don't have that.</p>";
+  }
+
+  const item = items[0];
+  switch (item.name.toLowerCase()) {
+    case "handheld teleporter":
+      return "<p>Type TELEPORT followed by a country name to use it, e.g. TELEPORT FRANCE.</p>";
+    case "monitor":
+      return handleMonitorWrapper("", ["use", "monitor"], neighbors);
+    case "pen":
+      return "<p>Type WRITE followed by a note to jot something down in your notebook.</p>";
+    case "notebook":
+      return getNotebookContents();
+    case "passport":
+      return commands.handleCheckPassport();
+    default:
+      return `<p>You examine the ${item.name}, but using it doesn't seem to do anything.</p>`;
+  }
+}
+
+/**
  * Handles the 'spawn' command to create a new NPC.
  * @returns {string} A confirmation message.
  */
@@ -237,7 +266,9 @@ export const commandRegistry = {
   randomwalk: handleRandomWalkWrapper,
   forget: commands.handleForget,
   track: handleMonitorWrapper,
-  take: handleTake,
+  take: commands.handleTake,
+  drop: commands.handleDrop,
+  use: handleUse,
   i: handleInventory,
   inv: handleInventory,
   inventory: handleInventory,

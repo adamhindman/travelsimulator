@@ -18,6 +18,10 @@ import {
   resetFlags,
   getFlag,
   canTeleport,
+  getGroundItemsAt,
+  addGroundItem,
+  removeGroundItem,
+  clearGroundItems,
 } from "./state.js";
 import { render, promptField } from "./ui.js";
 
@@ -51,6 +55,26 @@ function itemIsInArea(noun) {
   const objects = arrayToLowerCase(objs.map(o => o.name));
   const index = objects.findIndex(item => item === noun);
   return [index !== -1, index];
+}
+
+// Finds something takeable at the current location matching noun: either an
+// item the player previously dropped here, or an item attached to a world
+// object (matched by either the object's name or the item's own name).
+function findTakeableInArea(noun) {
+  const dropped = getGroundItemsAt(curLocation);
+  const groundItem = dropped.find(item => item.name.toLowerCase() === noun);
+  if (groundItem) return { source: "ground", item: groundItem };
+
+  const objects = getAttributeOfArea("objects") || [];
+  const object = objects.find(obj => {
+    if (!obj.inventoryItem) return false;
+    const itemName =
+      typeof obj.inventoryItem === "string" ? obj.inventoryItem : obj.inventoryItem.name;
+    return obj.name.toLowerCase() === noun || itemName.toLowerCase() === noun;
+  });
+  if (object) return { source: "object", object };
+
+  return null;
 }
 
 function findNextThrobberLocation() {
@@ -175,8 +199,14 @@ function handleLook(noun, words, neighbors) {
         objectData.inventoryItem.questline === "throbbers";
 
       if (!hasItem && (!isThrobber || !getFlag("atlantisQuestCompleted"))) {
-        addToInventory(objectData.inventoryItem);
-        msg += `<p>You looted <span class="button object" data-object="${itemName}">${itemName}</span> and added it to your inventory.</p>`;
+        if (isThrobber) {
+          // Quest artifacts keep the old auto-pickup so the Atlantis
+          // questline's flow and messaging aren't disrupted.
+          addToInventory(objectData.inventoryItem);
+          msg += `<p>You looted <span class="button object" data-object="${itemName}">${itemName}</span> and added it to your inventory.</p>`;
+        } else {
+          msg += `<p>You could TAKE the <span class="button object" data-object="${objectData.name}">${itemName}</span> here.</p>`;
+        }
       }
     }
 
@@ -215,6 +245,9 @@ function handleLook(noun, words, neighbors) {
     }
   } else if (inInv) {
     msg = `<p>${invItems[0].description}</p>`;
+  } else if (getGroundItemsAt(curLocation).some(item => item.name.toLowerCase() === noun)) {
+    const item = getGroundItemsAt(curLocation).find(i => i.name.toLowerCase() === noun);
+    msg = `<p>${item.description}</p><p>You could TAKE the <span class="button item" data-item="${item.name}">${item.name}</span> here.</p>`;
   } else {
     // Check if noun matches any NPC name in current location
     const lowerNoun = noun.toLowerCase();
@@ -230,6 +263,53 @@ function handleLook(noun, words, neighbors) {
     }
   }
   return { msg, showLoc };
+}
+
+function handleTake(noun, words, neighbors) {
+  if (!noun) return "<p>Take what?</p>";
+
+  const [alreadyHave] = itemIsInInventory(noun);
+  if (alreadyHave) {
+    return "<p>You already have that.</p>";
+  }
+
+  const found = findTakeableInArea(noun);
+  if (!found) {
+    return "<p>You don't see that here.</p>";
+  }
+
+  if (found.source === "ground") {
+    removeGroundItem(found.item.name, curLocation);
+    addToInventory(found.item);
+    return `<p>You take the <span class="button object" data-object="${found.item.name}">${found.item.name}</span>.</p>`;
+  }
+
+  const { inventoryItem } = found.object;
+  const itemName =
+    typeof inventoryItem === "string" ? inventoryItem : inventoryItem.name;
+  const isThrobber =
+    typeof inventoryItem === "object" && inventoryItem.questline === "throbbers";
+
+  if (isThrobber && getFlag("atlantisQuestCompleted")) {
+    return "<p>There's nothing left to take there.</p>";
+  }
+
+  addToInventory(inventoryItem);
+  return `<p>You take the <span class="button object" data-object="${itemName}">${itemName}</span> and add it to your inventory.</p>`;
+}
+
+function handleDrop(noun, words, neighbors) {
+  if (!noun) return "<p>Drop what?</p>";
+
+  const [hasItem, items] = itemIsInInventory(noun);
+  if (!hasItem) {
+    return "<p>You don't have that.</p>";
+  }
+
+  const item = items[0];
+  removeFromInventory(item.name);
+  addGroundItem(item, curLocation);
+  return `<p>You drop the <span class="button item" data-item="${item.name}">${item.name}</span>.</p>`;
 }
 
 function handleTel(noun, words, neighbors) {
@@ -275,6 +355,7 @@ function handleForget(noun, words, neighbors) {
   localStorage.setItem("visited", JSON.stringify([]));
   localStorage.setItem("totalMoves", "0");
   localStorage.removeItem("metNpcs");
+  clearGroundItems();
   clearNotebook();
   clearQuestNotes();
   inventory.length = 0;
@@ -369,6 +450,8 @@ function handleDespawn(noun) {
 export {
   handleGo,
   handleLook,
+  handleTake,
+  handleDrop,
   handleTel,
   handleForget,
   handleCheckPassport,

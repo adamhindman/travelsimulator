@@ -11,6 +11,13 @@ function loadNpcs() {
   return isArray(parsedNpcs) ? parsedNpcs : null;
 }
 
+function loadGroundItems() {
+  const stored = localStorage.getItem("groundItems");
+  if (!stored) return {};
+  const parsed = JSON.parse(stored);
+  return parsed && typeof parsed === "object" ? parsed : {};
+}
+
 // --- State Variables ---
 
 // Static world data
@@ -26,6 +33,8 @@ export let npcs = loadNpcs() || [];
 export let visited = [];
 export let npcsToDespawn = [];
 export let flags = JSON.parse(localStorage.getItem("flags") || "{}");
+// Items the player has dropped on the ground, keyed by lowercased area name.
+export let groundItems = loadGroundItems();
 
 // Mutable state that needs to be an object to be passed by reference
 export const mutableState = {
@@ -51,6 +60,36 @@ export function areaExists(areaName) {
 export function cleanPassport() {
   // Directly modifies the module-level 'visited' variable
   visited = visited.filter(item => areaExists(item));
+}
+
+export function saveGroundItems() {
+  localStorage.setItem("groundItems", JSON.stringify(groundItems));
+}
+
+export function clearGroundItems() {
+  groundItems = {};
+  localStorage.removeItem("groundItems");
+}
+
+export function getGroundItemsAt(area = curLocation) {
+  return groundItems[area.toLowerCase()] || [];
+}
+
+export function addGroundItem(item, area = curLocation) {
+  const key = area.toLowerCase();
+  if (!groundItems[key]) groundItems[key] = [];
+  groundItems[key].push(item);
+  saveGroundItems();
+}
+
+export function removeGroundItem(itemName, area = curLocation) {
+  const key = area.toLowerCase();
+  const list = groundItems[key] || [];
+  const index = list.findIndex(i => i.name.toLowerCase() === itemName.toLowerCase());
+  if (index === -1) return null;
+  const [removed] = list.splice(index, 1);
+  saveGroundItems();
+  return removed;
 }
 
 export function getVisitedCountries() {
