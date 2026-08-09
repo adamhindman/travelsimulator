@@ -57,7 +57,7 @@ function getObjectsText() {
   text += dropped.reduce((droppedText, item) => {
     return (
       droppedText +
-      `A <span class="button item" data-item="${item.name}">${item.name}</span> is lying here. `
+      `A <span class="button item" data-item="${item.name}">${item.name.toUpperCase()}</span> is lying here. `
     );
   }, "");
 
