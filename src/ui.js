@@ -118,7 +118,7 @@ export const focusOnPrompt = () => {
 
 function handleTeleportFromURL(area) {
   if (areaExists(area)) {
-    updateLocation(area);
+    updateLocation(area, false, true);
   }
 }
 

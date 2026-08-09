@@ -89,7 +89,7 @@ function handleStats(noun, words, neighbors) {
   }, 0);
 
   msg += `<br/>Objects throbbing with unearthly power: ${throbbersFound} of ${totalThrobbers}`;
-  const totalMoves = Number(localStorage.getItem("totalMoves")) - 1 || 0;
+  const totalMoves = Number(localStorage.getItem("totalMoves")) || 0;
   msg += `<br/>You've moved about ${totalMoves} times`;
   return msg;
 }

@@ -139,11 +139,17 @@ export function updatePassport(destination = curLocation) {
   handleEndGame();
 }
 
-export function updateLocation(destination, isRandomWalk = false) {
+export function updateLocation(destination, isRandomWalk = false, isRestore = false) {
   // Directly modifies the module-level 'curLocation' variable
   curLocation = destination;
   localStorage.setItem("lastLocation", destination);
   updatePassport(destination);
+
+  // Restoring the current location from the URL hash on page load isn't a
+  // move: don't count it, tick NPCs, or re-trigger pickups.
+  if (isRestore) {
+    return "";
+  }
 
   // Despawn NPCs marked for removal
   if (npcsToDespawn.length > 0) {
