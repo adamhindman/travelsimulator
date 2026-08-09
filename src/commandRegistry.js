@@ -173,6 +173,9 @@ function handleUse(noun, words, neighbors) {
     case "passport":
       return commands.handleCheckPassport();
     default:
+      if (item.useMessage) {
+        return `<p>${item.useMessage}</p>`;
+      }
       return `<p>You examine the ${item.name}, but using it doesn't seem to do anything.</p>`;
   }
 }

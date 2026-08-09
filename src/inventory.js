@@ -1,5 +1,9 @@
 export const initialInventory = [
-  { name: "Gum", description: "A package of cinnamon gum." },
+  {
+    name: "Gum",
+    description: "A package of cinnamon gum.",
+    useMessage: "You chew a piece of gum. Cinnamon-y.",
+  },
   { name: "Spare socks", description: "An extra pair of nice warm socks." },
   {
     name: "Yellow flashlight",
