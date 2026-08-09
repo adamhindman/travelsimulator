@@ -160,6 +160,8 @@ function handleTab(e) {
     "win",
     "despawn",
     "take",
+    "get",
+    "pick",
     "drop",
     "use",
   ];
@@ -186,6 +188,7 @@ function handleTab(e) {
     case "ex":
     case "exits":
     case "take":
+    case "get":
       {
         let lookTargets = [];
         if (isArray(getAttributeOfArea("objects"))) {

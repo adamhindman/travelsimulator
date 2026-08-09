@@ -178,6 +178,16 @@ function handleUse(noun, words, neighbors) {
 }
 
 /**
+ * Handles the 'pick' command, supporting "pick up [thing]" as an alias for
+ * TAKE. Falls back to treating "pick [thing]" the same way.
+ * @returns {string} The result message.
+ */
+function handlePick(noun, words, neighbors) {
+  const rest = words[1] === "up" ? words.slice(2).join(" ") : noun;
+  return commands.handleTake(rest, words, neighbors);
+}
+
+/**
  * Handles the 'spawn' command to create a new NPC.
  * @returns {string} A confirmation message.
  */
@@ -267,6 +277,8 @@ export const commandRegistry = {
   forget: commands.handleForget,
   track: handleMonitorWrapper,
   take: commands.handleTake,
+  get: commands.handleTake,
+  pick: handlePick,
   drop: commands.handleDrop,
   use: handleUse,
   i: handleInventory,
