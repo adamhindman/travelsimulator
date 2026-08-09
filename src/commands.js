@@ -298,6 +298,8 @@ function handleTake(noun, words, neighbors) {
   return `<p>You take the <span class="button object" data-object="${itemName}">${itemName}</span> and add it to your inventory.</p>`;
 }
 
+const UNDROPPABLE_ITEMS = ["passport", "notebook", "pen"];
+
 function handleDrop(noun, words, neighbors) {
   if (!noun) return "<p>Drop what?</p>";
 
@@ -307,6 +309,11 @@ function handleDrop(noun, words, neighbors) {
   }
 
   const item = items[0];
+
+  if (UNDROPPABLE_ITEMS.includes(item.name.toLowerCase())) {
+    return `<p>You can't bring yourself to part with the ${item.name}.</p>`;
+  }
+
   removeFromInventory(item.name);
   addGroundItem(item, curLocation);
   return `<p>You drop the <span class="button item" data-item="${item.name}">${item.name}</span>.</p>`;
