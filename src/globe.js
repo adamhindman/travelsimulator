@@ -1129,7 +1129,7 @@ export let globe = [
         name: "LAANG SPEAN",
         article: "",
         description:
-          "A cave system, inhabited by humans beginning around 71,000 BC. Technically, it is is still inhabited, because you're here right now, and so is the group of Cambodian and French archaeologists who are still unearthing artifacts here.</p><p>You ask what the most interesting thing they've found in the cave so far is. One of the archarologists shows you some knapped tools and bones. You look at them appreciatively. You nod, and make noises of approval.</p><p>\"This is a neat cave,\" you say after a short pause.",
+          "A cave system, inhabited by humans beginning around 71,000 BC. Technically, it is is still inhabited, because you're here right now, and so is the group of Cambodian and French archaeologists who are still unearthing artifacts here.</p><p>You ask what the most interesting thing they've found in the cave so far is. One of the archaeologists shows you some knapped tools and bones. You look at them appreciatively. You nod, and make noises of approval.</p><p>\"This is a neat cave,\" you say after a short pause.",
       },
       {
         name: "ANGKOR WAT",
